@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coach Brevet 3ème - Ton assistant IA pour réviser</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark-blue: #0f1419;
+            --navy: #1a2332;
+            --accent-blue: #00d4ff;
+            --light-blue: #4dd4ff;
+            --text-light: #e8f0f8;
+            --text-gray: #a8b5c7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Manrope', sans-serif;
+            background: var(--dark-blue);
+            color: var(--text-light);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Geometric Background Elements */
+        .bg-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            opacity: 0.03;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            border: 2px solid var(--accent-blue);
+            border-radius: 50%;
+            top: -100px;
+            right: -100px;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            width: 300px;
+            height: 300px;
+            border: 2px solid var(--light-blue);
+            transform: rotate(45deg);
+            bottom: 50px;
+            left: -50px;
+            animation-delay: 5s;
+        }
+
+        .shape-3 {
+            width: 0;
+            height: 0;
+            border-left: 200px solid transparent;
+            border-right: 200px solid transparent;
+            border-bottom: 350px solid rgba(0, 212, 255, 0.03);
+            top: 40%;
+            right: 10%;
+            animation-delay: 10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(5deg); }
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            padding: 40px 0;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        .logo {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 80px 0 120px;
+            text-align: center;
+            animation: fadeIn 1s ease-out;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--light-blue), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: slideUp 0.8s ease-out 0.3s backwards;
+        }
+
+        .subtitle {
+            font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+            color: var(--text-gray);
+            max-width: 700px;
+            margin: 0 auto 50px;
+            animation: slideUp 0.8s ease-out 0.5s backwards;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 20px 50px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--light-blue));
+            color: var(--dark-blue);
+            font-weight: 700;
+            font-size: 1.2rem;
+            text-decoration: none;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.3);
+            animation: slideUp 0.8s ease-out 0.7s backwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: left 0.5s ease;
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(0, 212, 255, 0.5);
+        }
+
+        /* Features Grid */
+        .features {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-blue), transparent);
+            margin: 20px auto 0;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .feature-card {
+            background: rgba(26, 35, 50, 0.5);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 212, 255, 0.1);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.05), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 20px 60px rgba(0, 212, 255, 0.2);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--accent-blue);
+        }
+
+        .feature-card p {
+            color: var(--text-gray);
+            line-height: 1.8;
+        }
+
+        /* How it Works */
+        .how-it-works {
+            padding: 80px 0;
+            background: rgba(26, 35, 50, 0.3);
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+        }
+
+        .step-number {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--light-blue));
+            color: var(--dark-blue);
+            font-size: 2rem;
+            font-weight: 800;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .step h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+        }
+
+        .step p {
+            color: var(--text-gray);
+        }
+
+        /* Examples Carousel */
+        .examples {
+            padding: 80px 0;
+        }
+
+        .chat-examples {
+            display: flex;
+            gap: 30px;
+            overflow-x: auto;
+            padding: 40px 0;
+            scroll-snap-type: x mandatory;
+        }
+
+        .chat-bubble {
+            min-width: 350px;
+            background: var(--navy);
+            padding: 30px;
+            border-radius: 25px;
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            scroll-snap-align: center;
+            animation: bubbleFloat 3s ease-in-out infinite;
+        }
+
+        .chat-bubble:nth-child(2) {
+            animation-delay: 1s;
+        }
+
+        .chat-bubble:nth-child(3) {
+            animation-delay: 2s;
+        }
+
+        @keyframes bubbleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .chat-bubble .question {
+            color: var(--accent-blue);
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .chat-bubble .answer {
+            color: var(--text-gray);
+            line-height: 1.8;
+        }
+
+        /* For Who Section */
+        .for-who {
+            padding: 80px 0;
+            background: rgba(26, 35, 50, 0.3);
+        }
+
+        .profiles {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+        }
+
+        .profile {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.05), transparent);
+            padding: 35px;
+            border-radius: 20px;
+            border-left: 4px solid var(--accent-blue);
+            transition: all 0.3s ease;
+        }
+
+        .profile:hover {
+            transform: translateX(10px);
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), transparent);
+        }
+
+        .profile h3 {
+            color: var(--light-blue);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+        }
+
+        .profile p {
+            color: var(--text-gray);
+        }
+
+        /* Footer */
+        footer {
+            padding: 60px 0 40px;
+            text-align: center;
+            border-top: 1px solid rgba(0, 212, 255, 0.1);
+            margin-top: 80px;
+        }
+
+        footer p {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero {
+                padding: 40px 0 60px;
+            }
+
+            .features-grid,
+            .steps,
+            .profiles {
+                grid-template-columns: 1fr;
+            }
+
+            .chat-examples {
+                padding: 20px 0;
+            }
+
+            .chat-bubble {
+                min-width: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Shapes -->
+    <div class="bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="logo">Coach Brevet 3ème</div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>Révise ton brevet<br>avec ton coach IA</h1>
+            <p class="subtitle">
+                Pose tes questions, demande des sujets de brevet, reçois des corrections personnalisées. 
+                Ton assistant intelligent s'adapte à ton profil et ta façon d'apprendre.
+            </p>
+            <a href="https://chatgpt.com/g/g-69601277229881919fec8f757dbb13d9-coach-brevet-3e" target="_blank" class="cta-button">
+                Commence à réviser maintenant
+            </a>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">Ce que ton coach peut faire</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <span class="feature-icon">💬</span>
+                    <h3>Répond à tes questions</h3>
+                    <p>Tu bloques sur un exercice de maths ? Tu comprends pas une notion d'histoire ? Pose ta question et reçois une explication claire et adaptée.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">📝</span>
+                    <h3>Sujets de brevet</h3>
+                    <p>Demande un sujet de brevet dans n'importe quelle matière. Réponds aux questions, et ton coach te corrige en t'expliquant tes erreurs.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-icon">🎯</span>
+                    <h3>S'adapte à toi</h3>
+                    <p>Que tu aies besoin de challenge ou de revoir les bases, ton coach ajuste son aide selon ton niveau et ta façon d'apprendre.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it Works -->
+    <section class="how-it-works">
+        <div class="container">
+            <h2 class="section-title">Comment ça marche ?</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Clique sur le bouton</h3>
+                    <p>Lance ton coach en un clic et accède à ton assistant personnel</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Pose ta question</h3>
+                    <p>Demande de l'aide sur un exercice ou demande un sujet de brevet</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Reçois ton aide</h3>
+                    <p>Ton coach te répond et s'adapte à ton profil d'apprentissage</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Examples -->
+    <section class="examples">
+        <div class="container">
+            <h2 class="section-title">Exemples de questions</h2>
+            <div class="chat-examples">
+                <div class="chat-bubble">
+                    <div class="question">❓ "Je comprends pas le théorème de Pythagore, tu peux m'expliquer ?"</div>
+                    <div class="answer">Ton coach te donne une explication claire avec des exemples concrets adaptés à ton niveau.</div>
+                </div>
+                <div class="chat-bubble">
+                    <div class="question">❓ "Donne-moi un sujet de brevet en histoire sur la Seconde Guerre mondiale"</div>
+                    <div class="answer">Tu reçois un vrai sujet de brevet avec des questions. Tu réponds, et ton coach te corrige en détail.</div>
+                </div>
+                <div class="chat-bubble">
+                    <div class="question">❓ "J'ai du mal à me concentrer, tu as des activités ludiques pour réviser l'anglais ?"</div>
+                    <div class="answer">Ton coach te propose des activités adaptées à ton besoin : jeux, défis, exercices créatifs.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- For Who -->
+    <section class="for-who">
+        <div class="container">
+            <h2 class="section-title">Pour qui ?</h2>
+            <div class="profiles">
+                <div class="profile">
+                    <h3>🎮 Tu as du mal à te concentrer</h3>
+                    <p>Ton coach te propose des activités ludiques et interactives pour apprendre en t'amusant.</p>
+                </div>
+                <div class="profile">
+                    <h3>🚀 Tu aimes les défis</h3>
+                    <p>Des exercices intensifs, des sujets corsés pour te pousser à donner le meilleur de toi-même.</p>
+                </div>
+                <div class="profile">
+                    <h3>🧠 Tu as besoin de revoir les bases</h3>
+                    <p>Des explications claires, étape par étape, pour bien comprendre chaque notion.</p>
+                </div>
+                <div class="profile">
+                    <h3>📚 Tu révises le brevet</h3>
+                    <p>Entraîne-toi avec de vrais sujets de brevet et reçois des corrections détaillées.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Final -->
+    <section class="hero">
+        <div class="container">
+            <h2 class="section-title">Prêt à réviser ?</h2>
+            <p class="subtitle">
+                C'est gratuit et ça prend 2 secondes à lancer
+            </p>
+            <a href="https://chatgpt.com/g/g-69601277229881919fec8f757dbb13d9-coach-brevet-3e" target="_blank" class="cta-button">
+                Lancer mon coach maintenant
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>Coach Brevet 3ème - Propulsé par MIA (Médiation Intelligence Appliquée)</p>
+            <p style="margin-top: 10px; font-size: 0.8rem;">Un outil d'accompagnement créé pour t'aider à réussir ton brevet 🎓</p>
+        </div>
+    </footer>
+</body>
+</html>
